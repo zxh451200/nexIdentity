@@ -18,10 +18,11 @@ type userRow struct {
 	Username  string
 	Nickname  string
 	Avatar    string
-	Phone     string
-	Email     string
-	Dept      string
-	Super     bool
+	Phone         string
+	Email         string
+	EmailVerified bool
+	Dept          string
+	Super         bool
 	RoleIDs   []string
 	RoleCodes []string
 }
@@ -64,11 +65,12 @@ type dbUser struct {
 	Username string
 	Nickname string
 	Avatar   string
-	Phone    string
-	Email    string
-	DeptID   idgen.ID
-	Status   string
-	IsSuper  bool
+	Phone         string
+	Email         string
+	EmailVerified bool `gorm:"column:email_verified"`
+	DeptID        idgen.ID
+	Status        string
+	IsSuper       bool
 }
 
 func (dbUser) TableName() string { return "sys_user" }
@@ -87,7 +89,8 @@ func (s *gormStore) loadUser(ctx context.Context, id idgen.ID) (*userRow, error)
 		return nil, nil
 	}
 	out := &userRow{ID: u.ID, TenantID: u.TenantID, Username: u.Username, Nickname: u.Nickname, Avatar: u.Avatar,
-		Phone: u.Phone, Email: u.Email, Super: u.IsSuper, RoleIDs: []string{}, RoleCodes: []string{}}
+		Phone: u.Phone, Email: u.Email, EmailVerified: u.EmailVerified,
+		Super: u.IsSuper, RoleIDs: []string{}, RoleCodes: []string{}}
 	var roles []struct {
 		ID   idgen.ID
 		Code string

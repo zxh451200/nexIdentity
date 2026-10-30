@@ -1,0 +1,1 @@
+ALTER TABLE sys_user ADD COLUMN email_verified TINYINT(1) NOT NULL DEFAULT 1;

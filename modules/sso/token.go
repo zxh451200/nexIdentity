@@ -151,6 +151,10 @@ func (p *provider) issueTokens(ctx context.Context, iss string, app *App, u *use
 	if nonce != "" {
 		idc["nonce"] = nonce
 	}
+	// email scope 下把邮箱与验证态一并放进 id_token，RP 无需再补一次 userinfo。
+	if slices.Contains(strings.Fields(scope), "email") && u.Email != "" {
+		idc["email"], idc["email_verified"] = u.Email, u.EmailVerified
+	}
 	idt, err := p.keys.sign(idc, "JWT")
 	if err != nil {
 		return nil, oerr(http.StatusInternalServerError, "server_error", "sign failed")
@@ -183,6 +187,11 @@ func userClaims(u *userRow, scope string) map[string]any {
 	}
 	if slices.Contains(sc, "email") {
 		out["email"] = u.Email
+		// 邮箱由管理员在目录里维护，不存在自助改绑；email_verified 记录这一信任判断。
+		// 不签发该声明会让 RP 的 match_by=email 永远匹配不上（只能新建账号）。
+		if u.Email != "" {
+			out["email_verified"] = u.EmailVerified
+		}
 	}
 	if slices.Contains(sc, "phone") {
 		out["phone_number"] = u.Phone

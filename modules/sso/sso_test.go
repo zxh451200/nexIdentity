@@ -93,7 +93,7 @@ func newTestProvider(t *testing.T) (*provider, *memStore) {
 		RedirectURIs: encodeList([]string{testRedirect}), RoleIDs: "[]"}
 	app.ID, app.TenantID = 11, 1
 	st := &memStore{app: app, refresh: map[string]*Refresh{},
-		user: &userRow{ID: 42, TenantID: 1, Username: "alice", Nickname: "Alice", Email: "a@x.com", RoleIDs: []string{"5"}, RoleCodes: []string{"ops"}}}
+		user: &userRow{ID: 42, TenantID: 1, Username: "alice", Nickname: "Alice", Email: "a@x.com", EmailVerified: true, RoleIDs: []string{"5"}, RoleCodes: []string{"ops"}}}
 	return &provider{st: st, keys: ks, cache: ch, accessTTL: time.Hour, refreshTTL: 24 * time.Hour, now: time.Now}, st
 }
 

@@ -140,8 +140,15 @@ func TestUserinfoClaimsByScope(t *testing.T) {
 	if c["sub"] != "42" || c["email"] != "a@x.com" || c["name"] != nil || c["roles"] != nil {
 		t.Fatalf("scope filtering broken: %v", c)
 	}
+	// RP 的 match_by=email 要求邮箱已验证，缺这个声明就永远只能新建账号。
+	if c["email_verified"] != true {
+		t.Fatalf("email scope must carry email_verified: %v", c)
+	}
 	c = userClaims(st.user, "openid profile roles phone")
 	if c["name"] != "Alice" || c["preferred_username"] != "alice" || c["phone_number"] == nil || c["roles"] == nil {
 		t.Fatalf("claims missing: %v", c)
+	}
+	if _, ok := c["email_verified"]; ok {
+		t.Fatal("email_verified must not leak into scopes without email")
 	}
 }
